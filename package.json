@@ -2,10 +2,14 @@
   "name": "deezerify-live-tests",
   "private": true,
   "scripts": {
+    "lint": "eslint eslint.config.mjs src tests scripts --max-warnings 0",
+    "validate:manifest": "node scripts/validate-manifest.mjs",
     "test:live": "node tests/live.mjs",
-    "test:login": "node tests/live.mjs --login"
+    "test:login": "node tests/live.mjs --login",
+    "test:browser": "node tests/browser.mjs"
   },
   "devDependencies": {
+    "eslint": "9.39.5",
     "playwright": "1.66.1"
   }
 }

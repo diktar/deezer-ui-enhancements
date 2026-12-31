@@ -1,6 +1,46 @@
-# Live browser testing
+# Testing Deezerify
 
-## Current status
+## Automated checks
+
+[Deezerify checks](.github/workflows/checks.yml) runs three independent jobs on pull requests and pushes to `master`. Each uses a standard GitHub-hosted Ubuntu runner with a ten-minute timeout, read-only repository access, no persisted checkout credentials and no account secrets. The jobs skip private repositories to avoid billable minutes.
+
+Run the same checks from the repository root with Node.js 22 or newer. The first install downloads dependencies. On Linux, add `--with-deps` to the Chromium installation command if system libraries are missing. That step may require administrator access.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run lint
+npm run validate:manifest
+./node_modules/.bin/playwright install --no-shell chromium
+npm run test:browser
+```
+
+- ESLint checks extension scripts, tests and tooling for JavaScript errors such as undefined names and duplicate keys.
+- The manifest validator checks the MV3 structure, direct file references, storage-only permissions and Deezer match patterns. It accepts a limited set of fields specific to this extension. Review the validator when adding a manifest feature.
+- Playwright loads the unpacked extension in a fresh headless Chromium profile. It checks installation defaults, all eight options, tabs and search, saved settings after reload, sidebar visibility and theme changes. It intercepts the Deezer URL and serves [local HTML](tests/fixtures/deezer.html), with other HTTP requests blocked. Passing this fixture cannot establish compatibility with the current site, album controls or signed-in features.
+
+### Reproduce a failure
+
+From the repository root on Linux or macOS, run this in a shell with Node installed. It copies the committed extension and validator into a temporary directory, removes the worker there and runs the same manifest check. Expect exit code 1 and a message naming `background.service_worker` and `src/bg/background.js`. The original checkout stays intact.
+
+```sh
+(
+  set -e
+  copy=$(mktemp -d)
+  trap 'rm -rf "$copy"' EXIT
+  git archive HEAD manifest.json icons _locales src scripts package.json | tar -xf - -C "$copy"
+  cd "$copy"
+  rm src/bg/background.js
+  npm run validate:manifest
+)
+```
+
+Run `npm run validate:manifest` in the original checkout to confirm it passes again.
+
+## Manual live browser testing
+
+The remaining sections describe the separate live suite. Run it explicitly when you need to check the real site. Its results are independent of the automated jobs.
+
+### Recorded live results
 
 Deezerify 2.2.5 (MV2) at upstream commit `3b55a7a` is the comparison version. See [the recorded anonymous run](docs/baseline-2026-12-30.json). An unavailable scenario gives no evidence that the underlying feature works. No authenticated tests have run.
 
