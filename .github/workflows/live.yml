@@ -1,0 +1,29 @@
+name: Anonymous live Deezer checks
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  anonymous:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps --no-shell chromium
+      - name: Run anonymous tests and flag unavailable coverage
+        env:
+          HEADLESS: '1'
+        run: |
+          status=0
+          npm run test:live || status=$?
+          if [ "$status" -eq 2 ]; then
+            echo "::warning::Incomplete live coverage. See the sanitized checks above."
+          fi
+          exit "$status"

@@ -1,9 +1,6 @@
 (() => {
-    chrome.runtime.sendMessage({type: "getTheme"}, function(response) {
-        if(!response)
-            return;
-
-        document.querySelector('html').classList.add('deezer-enhancement');
-        document.querySelector('html').classList.add('dark-theme');
+    const key = 'store.settings.appearance_theme_dark';
+    chrome.storage.sync.get(key).then(values => {
+        if (values[key]) document.documentElement.classList.add('deezer-enhancement', 'dark-theme');
     });
-})()
+})();

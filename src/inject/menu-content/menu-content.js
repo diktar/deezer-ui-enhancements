@@ -1,35 +1,14 @@
 (() => {
-	"use strict";
-
-    window.addStartupTask(() => {
-		chrome.runtime.sendMessage({type: "getSidebarItemsToRemove"}, function (response) {
-			if (!response)
-				return;
-
-			window.injectCode(function(...itemsToHide){
-				webpackJsonp(["deezerify-filter-menu"], {
-					"deezerify/js/deezerify-filter-menu.js": function(e, t, n) {
-						"use strict";
-
-						let removeItems = () => {
-							for (let i = 0; i < itemsToHide.length; i++) {
-								let el = document.querySelector("ul li *[data-type=" + itemsToHide[i] + "]");
-
-								if(el)
-									el.parentElement.remove();
-							}
-						}
-						let events = n("./js/_modules/Events.js").a;
-
-						events.subscribeOnce(events.player.playerLoaded, function(e){
-							removeItems();
-						});
-
-						// in case when it's already late enough to skip subscription
-						removeItems();
-					},
-				}, ["deezerify/js/deezerify-filter-menu.js"]);
-			}, response);
-		});
+    // Stay in the isolated world. The sidebar no longer needs Deezer's Events module.
+    const entries = manifest.settings.filter(setting => setting.domId);
+    chrome.storage.sync.get(entries.map(s => 'store.settings.' + s.name)).then(values => {
+        const hidden = entries.filter(s => !values['store.settings.' + s.name]);
+        if (!hidden.length) return;
+        const selector = hidden.map(s => 'ul li [data-type="' + s.domId + '"]').join(', ');
+        const removeHidden = () => {
+            for (const link of document.querySelectorAll(selector)) link.closest('li')?.remove();
+        };
+        removeHidden();
+        new MutationObserver(removeHidden).observe(document.body, { childList: true, subtree: true });
     });
-})()
+})();

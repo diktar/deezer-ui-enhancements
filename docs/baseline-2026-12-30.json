@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-12-30T19:34:47.301Z",
+  "manifestVersion": 2,
+  "productModified": false,
+  "sourceCommit": "3b55a7a94660b54770971e6d8335c0339e99c81b",
+  "extensionVersion": "2.2.5",
+  "browser": "130.0.6723.31",
+  "checks": [
+    {
+      "name": "extension loaded",
+      "status": "passed"
+    },
+    {
+      "name": "settings UI renders all eight checkboxes",
+      "status": "passed"
+    },
+    {
+      "name": "fresh-install defaults",
+      "status": "passed"
+    },
+    {
+      "name": "settings checkbox saves and survives reload",
+      "status": "passed"
+    },
+    {
+      "name": "options tabs and search",
+      "status": "passed"
+    },
+    {
+      "name": "live artist catalog rendered",
+      "status": "passed"
+    },
+    {
+      "name": "dark theme enabled on live Deezer",
+      "status": "passed",
+      "detail": {
+        "classes": true,
+        "background": "rgb(52, 52, 66)"
+      }
+    },
+    {
+      "name": "one plus button per album",
+      "status": "not_run",
+      "detail": "Visible album links, but no legacy grid or webpackJsonp. Playlist integration unavailable."
+    },
+    {
+      "name": "dark theme disabled after reload",
+      "status": "passed",
+      "detail": {
+        "classes": false,
+        "background": "rgb(0, 0, 0)"
+      }
+    },
+    {
+      "name": "sidebar hide and restore",
+      "status": "not_run",
+      "detail": "Navigation rendered without the legacy Home selector."
+    }
+  ],
+  "limitations": [
+    "No playback, playlist creation, or playlist modification is automated."
+  ]
+}

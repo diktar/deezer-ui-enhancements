@@ -1,0 +1,37 @@
+name: Deezerify checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deezerify-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [lint, 'validate:manifest', 'test:browser']
+    name: npm run ${{ matrix.script }}
+    steps:
+      - uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6.5.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium for extension tests
+        if: matrix.script == 'test:browser'
+        run: ./node_modules/.bin/playwright install --with-deps --no-shell chromium
+      - run: npm run ${{ matrix.script }}
