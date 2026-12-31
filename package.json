@@ -1,0 +1,11 @@
+{
+  "name": "deezerify-live-tests",
+  "private": true,
+  "scripts": {
+    "test:live": "node tests/live.mjs",
+    "test:login": "node tests/live.mjs --login"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

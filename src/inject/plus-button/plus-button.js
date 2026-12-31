@@ -1,8 +1,8 @@
+// This integration uses Deezer's legacy page modules, so keep it in MAIN
+// without access to extension storage. Newer layouts may omit those modules.
 (() => {
-	window.addStartupTask(() => {
-		"use strict";
-
-		window.injectCode(function () {
+    'use strict';
+    if (typeof window.webpackJsonp !== 'function') return;
 			webpackJsonp(["deezerify-plus-button"], {
 				"deezerify/js/deezerify-plus-button.js": function (e, t, n) {
 					var observer;
@@ -108,7 +108,7 @@
 								'<div class="modal-backdrop"></div>' +
 								'<div class="modal-wrapper">' +
 								'<div class="modal-dialog modal-large">' +
-								'<a class="modal-close icon icon-cancel" href="javascript:void(0);" id="modal-close"></a>' +
+								'<a class="modal-close icon icon-cancel" role="button" tabindex="0" id="modal-close"></a>' +
 								'<div id="modal_playlist_assistant">' +
 								'<div class="modal-create-assistant modal-playlist-assistant" role="dialog" aria-labelledby="playlist-assistant-header">' +
 								'<div class="modal-header" id="playlist-assistant-header">Create a playlist</div>' +
@@ -393,34 +393,18 @@
 								addElLiContainer.onclick = onPlusClick;
 								addElLiContainer.appendChild(addElButton);
 
-								thumbnail.querySelectorAll("ul.action")[0].append(addElLiContainer);
+								thumbnail.querySelector("ul.action")?.append(addElLiContainer);
 							}
 						}
 					};
 				}
 			}, ["deezerify/js/deezerify-plus-button.js"]);
-		});
-
-		chrome.runtime.sendMessage({type: "getPageByUrl", url: window.location.href}, function(response) {
-			if(!response)
-				return;
-
-			if(response.page == 'artist') {
-				window.injectCode(function(){
-					window.deezerify.plusButton.addPlusButtonToAlbums();
-
-					window.deezerify.plusButton.observeDomChanges();
-				});
-			}
-		});
-
-		// this only works on navigation
-		chrome.runtime.connect().onMessage.addListener(function(msg) {
-			if(msg.page == 'artist'){
-				window.injectCode(function(){
-					window.deezerify.plusButton.observeDomChanges();
-				});
-			}
-		});
-	});
-})()
+    function refresh() {
+        const buttons = window.deezerify?.plusButton;
+        if (!buttons || !/^\/(?:[a-z-]+\/)?artist\/\d+/.test(location.pathname)) return;
+        buttons.addPlusButtonToAlbums();
+        buttons.observeDomChanges();
+    }
+    refresh();
+    window.navigation?.addEventListener('currententrychange', refresh);
+})();

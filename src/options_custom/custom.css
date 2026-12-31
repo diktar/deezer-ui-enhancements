@@ -2,3 +2,17 @@
 // Add your own style rules here, not in css/main.css
 // or css/setting.css for easy updating reasons.
 */
+
+#tab-container button.tab {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border-left: none;
+    border-right: none;
+    text-align: right;
+}
+
+label.setting.bundle {
+    display: block;
+    cursor: pointer;
+}
