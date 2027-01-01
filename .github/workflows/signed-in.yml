@@ -1,0 +1,50 @@
+name: Signed-in Deezer checks
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  signed-in:
+    if: >-
+      github.repository == 'diktar/deezer-ui-enhancements' &&
+      github.event.repository.fork == false &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: deezer-tests
+    concurrency:
+      group: deezer-tests
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: ./node_modules/.bin/playwright install --with-deps --no-shell chromium
+      - name: Check signed-in features without changing the account
+        timeout-minutes: 5
+        env:
+          DEEZER_TEST_EMAIL: ${{ secrets.DEEZER_TEST_EMAIL }}
+          DEEZER_TEST_PASSWORD: ${{ secrets.DEEZER_TEST_PASSWORD }}
+        shell: bash
+        run: |
+          ulimit -c 0
+          status=0
+          node tests/signed-in.mjs 2>/dev/null || status=$?
+          case "$status" in
+            0) echo "Signed-in checks passed." ;;
+            2) echo "::warning::Incomplete signed-in coverage. Review the check statuses above." ;;
+            *) echo "::error::Signed-in checks failed or the runner stopped unexpectedly." ;;
+          esac
+          exit "$status"

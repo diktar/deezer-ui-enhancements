@@ -61,7 +61,14 @@ export default [
   },
   {
     // Playwright evaluates these callbacks inside Chromium.
-    files: ['tests/browser.mjs', 'tests/live.mjs'],
+    files: [
+      'tests/browser.mjs',
+      'tests/live.mjs',
+      'tests/signed-in.mjs',
+      'tests/signed-in-page.mjs',
+      'tests/signed-in-login.mjs',
+      'tests/signed-in-scenarios.mjs'
+    ],
     languageOptions: { globals: { ...domGlobals, ...extensionGlobals } }
   }
 ];
