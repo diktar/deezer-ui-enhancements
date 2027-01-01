@@ -6,7 +6,8 @@
     "validate:manifest": "node scripts/validate-manifest.mjs",
     "test:live": "node tests/live.mjs",
     "test:login": "node tests/live.mjs --login",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "test:signed-in": "node tests/signed-in.mjs"
   },
   "devDependencies": {
     "eslint": "9.39.5",
